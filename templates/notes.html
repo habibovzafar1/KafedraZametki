@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Заметки</h1>
+{% if 'notes:create' in perms %}
+<form method="post" action="/notes">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p><input name="title" placeholder="Заголовок" required></p>
+  <p><textarea name="body" placeholder="Текст"></textarea></p>
+  <button>Создать</button>
+</form>
+<hr>
+{% endif %}
+{% for note in notes %}
+  <h3>{{ note.title }}</h3>
+  <p>{{ note.body }}</p>
+  <p><small>Автор: {{ note.author }}</small></p>
+  {% if 'notes:update:own' in perms and note.owner_id == user.id %}
+  <form data-method="PUT" data-action="/notes/{{ note.id }}">
+    <input name="title" value="{{ note.title }}" required>
+    <input name="body" value="{{ note.body }}">
+    <button>Сохранить</button>
+  </form>
+  {% endif %}
+  {% if 'notes:delete:any' in perms %}
+  <form data-method="DELETE" data-action="/notes/{{ note.id }}"><button>Удалить</button></form>
+  {% endif %}
+  <hr>
+{% else %}
+  <p>Заметок пока нет.</p>
+{% endfor %}
+{% endblock %}

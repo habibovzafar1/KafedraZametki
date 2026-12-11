@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Кафедральные заметки</h1>
+{% if user %}
+  <p>Здравствуйте, {{ user.name }}! <a href="/notes">Перейти к заметкам</a></p>
+{% else %}
+  <p><a href="/login">Войти через GitHub</a></p>
+{% endif %}
+{% endblock %}

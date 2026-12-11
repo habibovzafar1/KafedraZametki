@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ошибка {{ error.code }}</h1>
+<p>{{ error.description }}</p>
+{% if error.code == 401 %}<p><a href="/login">Войти</a></p>{% endif %}
+{% endblock %}

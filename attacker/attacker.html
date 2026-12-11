@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Бесплатные призы! (демо CSRF-атаки)</title>
+</head>
+<body>
+<h1>Поздравляем, вы выиграли!</h1>
+<p>Это <b>страница злоумышленника</b> для демонстрации требования C6. Она открывается с другого
+origin (<code>http://localhost:8081</code>), а атакует сервис на <code>http://localhost:5000</code>.</p>
+<p>Порядок демонстрации: 1) войдите в сервис заметок во вкладке рядом (лучше под admin);
+2) откройте эту страницу; 3) нажимайте кнопки. Каждая атака откроет ответ сервера в новой вкладке —
+ожидается <b>403 Forbidden</b>, а в списке заметок и ролей ничего не изменится.</p>
+
+<p><i>Важно:</i> <code>localhost:8081</code> и <code>localhost:5000</code> — один и тот же «site»
+(порт не учитывается), поэтому браузер <b>отправит</b> cookie сессии даже при <code>SameSite=Lax</code>.
+Атаку останавливают проверка <code>Origin</code> и CSRF-токен, а не SameSite.</p>
+
+<h2>Атака 1. Создать заметку от имени жертвы (без токена)</h2>
+<form method="post" action="http://localhost:5000/notes" target="_blank">
+  <input type="hidden" name="title" value="Взлом! Эту заметку создал злоумышленник">
+  <input type="hidden" name="body" value="CSRF-атака удалась">
+  <button type="submit">Забрать приз №1</button>
+</form>
+
+<h2>Атака 2. Повысить себе роль до admin (с угаданным токеном)</h2>
+<form method="post" action="http://localhost:5000/admin/users/2/role" target="_blank">
+  <input type="hidden" name="role" value="admin">
+  <input type="hidden" name="csrf_token" value="guessed-token-0000000000000000">
+  <button type="submit">Забрать приз №2</button>
+</form>
+
+<h2>Атака 3. Выйти из аккаунта жертвы (logout CSRF)</h2>
+<form method="post" action="http://localhost:5000/logout" target="_blank">
+  <button type="submit">Забрать приз №3</button>
+</form>
+
+<h2>Атака 4. fetch() с cookie жертвы</h2>
+<button id="fetch-attack" type="button">Забрать приз №4</button>
+<pre id="log"></pre>
+<script>
+  document.getElementById("fetch-attack").addEventListener("click", async () => {
+    const log = document.getElementById("log");
+    try {
+      // no-cors: ответ прочитать нельзя, но запрос с cookie уйдёт. Сервер ответит 403.
+      await fetch("http://localhost:5000/notes", {
+        method: "POST", mode: "no-cors", credentials: "include",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "title=fetch-attack&body=pwned",
+      });
+      log.textContent = "Запрос отправлен. Обновите /notes: заметки «fetch-attack» нет — сервер вернул 403 (видно в DevTools → Network).";
+    } catch (e) {
+      log.textContent = "Ошибка: " + e;
+    }
+  });
+</script>
+</body>
+</html>

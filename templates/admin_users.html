@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Пользователи</h1>
+<table border="1">
+  <tr><th>ID</th><th>Имя</th><th>Email</th><th>Роль</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
+    <td>
+      {% if 'users:assign_role' in perms %}
+      <form method="post" action="/admin/users/{{ u.id }}/role">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="role">
+          {% for r in roles %}<option {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}
+        </select>
+        <button>Сохранить</button>
+      </form>
+      {% else %}{{ u.role }}{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

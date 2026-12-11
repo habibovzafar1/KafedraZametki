@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Профиль</h1>
+<p>Имя: {{ user.name }}<br>Email: {{ user.email }}<br>Роль: {{ role }}</p>
+<h2>Разрешения</h2>
+<ul>{% for p in permissions %}<li>{{ p }}</li>{% endfor %}</ul>
+{% endblock %}
